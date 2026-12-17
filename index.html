@@ -187,6 +187,12 @@
         <button class="btn active" id="floor-parquet">🪵 Essential Oak 19×123</button>
         <button class="btn" id="floor-orig">🧱 Cotto + Rosso</button>
       </div>
+      <div class="section-title">Pavimento Bagno</div>
+      <div class="btn-grid-3" style="margin-bottom:6px">
+        <button class="btn active" data-bathfloor="parquet">🪵 Parquet</button>
+        <button class="btn" data-bathfloor="calacatta">⬜ Calacatta</button>
+        <button class="btn" data-bathfloor="oro">✨ Calacatta Oro</button>
+      </div>
       <div class="section-title">Tonalità Parquet (Tutta la Casa)</div>
       <div class="btn-grid" style="margin-bottom:6px">
         <button class="btn" data-wood="#d8c3a5">Rovere Chiaro</button>
@@ -294,13 +300,17 @@
       const t = new THREE.CanvasTexture(parquetCanvas); t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(wX / 1.536, dZ / 2.47); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
     }
-    function makeCalacattaTex(rx = 1.2, ry = 1.8) {
+    // oro = true: Calacatta Oro (venature dorate calde invece che grigie)
+    function makeCalacattaTex(rx = 1.2, ry = 1.8, oro = false) {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512; const ctx = c.getContext('2d');
       ctx.fillStyle = '#faf9f6'; ctx.fillRect(0,0,512,512);
-      for (let i=0;i<30;i++) { const x=Math.random()*512,y=Math.random()*512,r=40+Math.random()*85,g=ctx.createRadialGradient(x,y,4,x,y,r); g.addColorStop(0,'rgba(182,178,172,.16)'); g.addColorStop(1,'rgba(250,249,246,0)'); ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2); }
-      [[0,90,160,180,340,60,512,210,3.5,'rgba(130,128,125,.34)'],[0,310,190,240,320,390,512,330,2.8,'rgba(148,142,132,.30)'],[60,0,210,160,140,360,320,512,2,'rgba(165,152,134,.24)'],[280,0,390,140,290,320,480,512,1.6,'rgba(135,135,138,.26)']].forEach(v => {
+      const cloud = oro ? 'rgba(212,190,150,.16)' : 'rgba(182,178,172,.16)';
+      const veins = oro ? ['rgba(168,128,62,.40)','rgba(186,146,80,.34)','rgba(196,160,98,.28)','rgba(158,124,70,.30)'] : ['rgba(130,128,125,.34)','rgba(148,142,132,.30)','rgba(165,152,134,.24)','rgba(135,135,138,.26)'];
+      const halo = oro ? 'rgba(222,196,140,.20)' : 'rgba(190,182,168,.16)';
+      for (let i=0;i<30;i++) { const x=Math.random()*512,y=Math.random()*512,r=40+Math.random()*85,g=ctx.createRadialGradient(x,y,4,x,y,r); g.addColorStop(0,cloud); g.addColorStop(1,'rgba(250,249,246,0)'); ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2); }
+      [[0,90,160,180,340,60,512,210,3.5,veins[0]],[0,310,190,240,320,390,512,330,2.8,veins[1]],[60,0,210,160,140,360,320,512,2,veins[2]],[280,0,390,140,290,320,480,512,1.6,veins[3]]].forEach(v => {
         ctx.strokeStyle=v[9]; ctx.lineWidth=v[8]; ctx.beginPath(); ctx.moveTo(v[0],v[1]); ctx.bezierCurveTo(v[2],v[3],v[4],v[5],v[6],v[7]); ctx.stroke();
-        ctx.strokeStyle='rgba(190,182,168,.16)'; ctx.lineWidth=v[8]*2.5; ctx.stroke();
+        ctx.strokeStyle=halo; ctx.lineWidth=v[8]*2.5; ctx.stroke();
       });
       ctx.fillStyle='rgba(155,152,146,.35)'; ctx.fillRect(0,0,512,1.5); ctx.fillRect(0,0,1.5,512); ctx.fillRect(256,0,1.5,512);
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -344,6 +354,9 @@
     const matOrigRed   = new THREE.MeshStandardMaterial({ map: makeSimpleTex('tile'), color: 0x872329, roughness: 0.36 });
     const matCalacattaWall = new THREE.MeshStandardMaterial({ map: makeCalacattaTex(1.2, 1.8), color: 0xfaf9f6, roughness: 0.24 });
     const matLavFloor = new THREE.MeshStandardMaterial({ map: makeCalacattaTex(0.6, 0.8), color: 0xf5f3ee, roughness: 0.35 });
+    // Pavimento bagno in alternativa al parquet: lastre 60×120 (lato lungo lungo la stanza). La texture contiene 2 lastre affiancate = 1,20 × 1,20 m.
+    const matBathFloorCal = new THREE.MeshStandardMaterial({ map: makeCalacattaTex(0.75/1.2, 1.12/1.2), color: 0xfaf9f6, roughness: 0.28 });
+    const matBathFloorOro = new THREE.MeshStandardMaterial({ map: makeCalacattaTex(0.75/1.2, 1.12/1.2, true), color: 0xfaf9f6, roughness: 0.28 });
     const matBattiscopa = new THREE.MeshStandardMaterial({ color: 0xf7f7f4, roughness: 0.35 });
 
     const customMaterials = {
@@ -437,7 +450,11 @@
     addBox(1.57,0.14,1.20,-1.165,Y_SOP-0.07,6.40,customMaterials.scala);
     addBox(3.87,0.02,2.50,-0.015,Y_SOP+0.01,8.25,matParquetSop1);
     addBox(0.83,0.02,1.30,2.335,Y_SOP+0.01,8.85,matParquetSop2);
-    addBox(0.75,0.022,1.12,-1.575,Y_SOP+0.011,6.36,matParquetBath);
+    const floorBathMesh = addBox(0.75,0.022,1.12,-1.575,Y_SOP+0.011,6.36,matParquetBath);
+    function setBathFloorMode(mode) {
+      floorBathMesh.material = mode === 'calacatta' ? matBathFloorCal : (mode === 'oro' ? matBathFloorOro : matParquetBath);
+      document.querySelectorAll('[data-bathfloor]').forEach(b => b.classList.toggle('active', b.dataset.bathfloor === mode));
+    }
     addBox(0.58,0.14,0.88,3.04,Y_SOP-0.07,9.02,matLavFloor);
 
     // Sottosoppalco: muretti 8 cm con aperture + 2 sportelli azzurri recuperati
@@ -918,7 +935,7 @@
     const colorInputs = {};
     function setColorByKey(key, hex) {
       if (key === 'pavParquet') allParquetMats.forEach(m => m.color.set(hex));
-      else if (key === 'bagnoTile') { matCalacattaWall.color.set(hex); matLavFloor.color.set(hex); }
+      else if (key === 'bagnoTile') { matCalacattaWall.color.set(hex); matLavFloor.color.set(hex); matBathFloorCal.color.set(hex); matBathFloorOro.color.set(hex); }
       else if (customMaterials[key]) {
         customMaterials[key].color.set(hex);
         if (key === 'pareti' && document.getElementById('chk-paint-brick').checked) matNicheCols.color.set(hex);
@@ -1056,7 +1073,8 @@
     document.getElementById('floor-orig').onclick = () => setGroundFloorMode('orig');
     document.querySelectorAll('[data-wood]').forEach(b=>{b.onclick=()=>{setGroundFloorMode('parquet');setColorByKey('pavParquet',b.dataset.wood)}});
     document.querySelectorAll('[data-bathcol]').forEach(b=>{b.onclick=()=>setColorByKey('bagnoTile',b.dataset.bathcol)});
-    document.getElementById('btn-reset-colors').onclick = () => { setGroundFloorMode('parquet'); applyPalette('originale'); };
+    document.querySelectorAll('[data-bathfloor]').forEach(b=>{b.onclick=()=>setBathFloorMode(b.dataset.bathfloor)});
+    document.getElementById('btn-reset-colors').onclick = () => { setGroundFloorMode('parquet'); setBathFloorMode('parquet'); applyPalette('originale'); };
     document.getElementById('chk-ceiling').onchange = e => { ceilingGroup.visible = e.target.checked; };
     document.getElementById('chk-cut-east').onchange = e => { wallEastGroup.visible = !e.target.checked; };
     document.getElementById('chk-cut-west').onchange = e => { wallWestGroup.visible = !e.target.checked; };

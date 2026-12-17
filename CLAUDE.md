@@ -30,11 +30,14 @@ Basta aprire `index.html` nel browser (doppio clic va bene): non c'è build. Ser
 ## Regole decise dall'utente (ricavate dalla storia)
 - Le finiture seguono il capitolato FIP: pareti bagno Calacatta 60×120, parquet Essential Oak 19×123 posato trasversale in tutta la casa (anche nel bagno, escluso il piatto doccia), battiscopa RAL 9010.
 - Bagno: rubinetteria doccia Ceraline sul lato lungo est; lavabo **tondo** Ø35.
+- Pavimento bagno: di base parquet (capitolato); nella scheda Colori si può scegliere in alternativa Calacatta (come le pareti) o Calacatta Oro, lastre 60×120 con il lato lungo lungo la stanza (`setBathFloorMode`). Il colore di fondo segue "Pareti Bagno".
 - Soffitto a scacchiera: un bottoncino sì e uno no.
 - Nicchia: per default "Specchio + LED", colonne verniciate del colore della parete.
 
 ## Come provare
 Non ci sono dati da proteggere: nulla viene salvato (né `localStorage` né server). Ricaricando la pagina tutto torna allo stato iniziale. Per provare una modifica apri il file locale nel browser.
+
+Nel browser interno di Claude il file aperto direttamente non carica Three.js (risorse esterne bloccate): usa il server di prova `santo-spirito` definito in `..\.claude\launch.json` (cartella sopra il repository; `python -m http.server 8765`). Se il riquadro del browser è nascosto la scena 3D non si disegna.
 
 ## Come pubblicare
 `git pull`, modifica, commit come `filippodecarlo-cloud@users.noreply.github.com`, `git push` su `main`. GitHub Pages si aggiorna in un minuto circa.
@@ -42,4 +45,4 @@ Non ci sono dati da proteggere: nulla viene salvato (né `localStorage` né serv
 ## Storia
 - 23/11–02/12/2026: sviluppato dentro `filippodecarlo-cloud.github.io`, cartella `santo-spirito/` (primo modello, parquet trasversale, progetto illuminotecnico, bagno con doccia saloon, scrivania ribaltabile, 5 idee per la nicchia, specchio riflettente, sottosoppalco, soffitto a scacchiera, poi capitolato FIP e versione compattata).
 - 02/12/2026: spostato nel repository dedicato `Santo-Spirito`; la cartella nel sito principale è stata cancellata (il vecchio indirizzo `/santo-spirito/` dà 404).
-- 17/12/2026: scritto questo file.
+- 17/12/2026: scritto questo file. Aggiunta la scelta del pavimento bagno (Parquet / Calacatta / Calacatta Oro).
